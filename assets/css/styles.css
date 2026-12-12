@@ -924,3 +924,5 @@ h1, h2, h3, h4, p { margin: 0; }
   .mp-doc { flex-wrap: wrap; }
   .mp-doc .btn { width: 100%; }
 }
+.mp-onb { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; padding: 8px 10px; border-radius: var(--r-md); background: var(--card-sub); border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--text); }
+.mp-onb .material-symbols-outlined { font-size: 18px; color: var(--brand-ink); }
