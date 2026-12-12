@@ -9,6 +9,8 @@ No build step or framework — open `index.html` in a browser, or upload the who
 |---|---|
 | `index.html` | Home / overview (products, custom software, studio + inquiry form) |
 | `services.html` | Services (4 modules, engagement model, scope estimator) |
+| `megapos.html` | MegaPOS product page (features, industries, branding, security, pricing, self-onboarding, documents, FAQ, demo request via WhatsApp + email) |
+| `assets/docs/` | Downloadable MegaPOS PDFs: Subscription Agreement, Terms of Use, Data Protection and Privacy Policy, Service Level and Support Policy, Onboarding Guide |
 | `why-us.html` | Why Choose Us (5 pillars, comparison table, readiness calculator) |
 | `about.html` | Who We Are (CEO message, values, Kampala hub) |
 | `careers.html` | Careers (culture, open roles, application form) |
@@ -56,7 +58,7 @@ After launch (these matter as much as the code):
 ## Structure
 ```
 website/
-├── index.html, services.html, why-us.html, about.html, careers.html, contact.html
+├── index.html, megapos.html, services.html, why-us.html, about.html, careers.html, contact.html
 ├── sitemap.xml, robots.txt, 404.html, site.webmanifest, favicon.ico
 └── assets/
     ├── css/styles.css   design tokens + components (light/dark)
@@ -64,3 +66,8 @@ website/
     └── img/             logo-mark.svg, logo-mark-white.svg, favicon.svg, ceo.jpeg
         └── clients/     client logos (add yours here)
 ```
+
+
+## Forms
+
+All forms post to FormSubmit (`FORM_ENDPOINT` in `assets/js/main.js`), which emails each submission. The first submission from the live site triggers an activation email that must be confirmed once.

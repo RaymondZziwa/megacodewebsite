@@ -62,14 +62,96 @@
   /* ---------- Footer year ---------- */
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-  /* ---------- Generic form success (no backend yet) ---------- */
+  /* ---------- Forms: email every submission (FormSubmit) ---------- */
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/raymondzian@gmail.com";
+  function clean(t) { return (t || "").replace(/\s+/g, " ").replace(/\(optional\)/i, "").trim(); }
+  function textOf(node) {
+    var c = node.cloneNode(true);
+    c.querySelectorAll(".hint, .material-symbols-outlined, input, select, textarea").forEach(function (x) { x.remove(); });
+    return clean(c.textContent);
+  }
+  function fieldLabel(form, el) {
+    if (el.id) { var l = form.querySelector('label[for="' + el.id + '"]'); if (l) return textOf(l); }
+    var wrap = el.closest("label");
+    if (wrap) { var st = wrap.querySelector("strong"); return st ? clean(st.textContent) : textOf(wrap); }
+    return clean(el.getAttribute("aria-label") || el.name || el.placeholder || "Field");
+  }
+  function groupLabel(el) {
+    var fs = el.closest("fieldset"), lg = fs && fs.querySelector("legend");
+    if (lg) return textOf(lg);
+    return el.name ? el.name.charAt(0).toUpperCase() + el.name.slice(1) : "Options";
+  }
+  function serialize(form) {
+    var data = {}, groups = {};
+    [].forEach.call(form.elements, function (el) {
+      if (!el.tagName || el.disabled) return;
+      var tag = el.tagName.toLowerCase(), type = (el.type || "").toLowerCase();
+      if (tag !== "input" && tag !== "select" && tag !== "textarea") return;
+      if (tag === "button" || type === "submit" || type === "button" || type === "file" || el.name === "_honey") return;
+      if (type === "checkbox" || type === "radio") {
+        if (!el.checked) return;
+        var key = groupLabel(el);
+        (groups[key] = groups[key] || []).push(fieldLabel(form, el));
+        return;
+      }
+      if (type === "hidden" && !el.name) return;
+      var v = (el.value || "").trim(); if (!v) return;
+      var k = type === "hidden" ? el.name : fieldLabel(form, el);
+      if (tag === "select" && el.selectedIndex > -1) v = el.options[el.selectedIndex].text;
+      data[k] = v;
+    });
+    Object.keys(groups).forEach(function (k) { data[k] = groups[k].join(", "); });
+    return data;
+  }
+  function sendForm(form) {
+    var name = form.getAttribute("data-form-name") || "Website form";
+    var payload = serialize(form);
+    payload._subject = "MEGA CODE website: " + name;
+    payload._template = "table";
+    payload["Form"] = name;
+    payload["Page"] = location.href.split("#")[0];
+    var hp = form.querySelector('input[name="_honey"]'); payload._honey = hp ? hp.value : "";
+    return fetch(FORM_ENDPOINT, {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || String(j.success) === "false") throw new Error(j.message || "Send failed");
+        return j;
+      });
+    });
+  }
+  window.megacodeSendForm = sendForm;
+  // honeypot field on every form (bots fill it, people never see it)
+  document.querySelectorAll("form").forEach(function (form) {
+    if (form.querySelector('input[name="_honey"]')) return;
+    var hp = document.createElement("input");
+    hp.type = "text"; hp.name = "_honey"; hp.className = "hp-field"; hp.tabIndex = -1;
+    hp.setAttribute("autocomplete", "off"); hp.setAttribute("aria-hidden", "true");
+    form.insertBefore(hp, form.firstChild);
+  });
   document.querySelectorAll("form[data-success]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      var ok = document.getElementById(form.getAttribute("data-success"));
-      form.hidden = true;
-      if (ok) { ok.classList.add("show"); ok.setAttribute("tabindex", "-1"); ok.focus({ preventScroll: true }); ok.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      var btn = form.querySelector('button[type="submit"]');
+      var label = btn ? btn.innerHTML : "";
+      var err = form.querySelector(".form-error");
+      if (err) err.remove();
+      if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+      sendForm(form).then(function () {
+        var ok = document.getElementById(form.getAttribute("data-success"));
+        form.hidden = true;
+        if (ok) { ok.classList.add("show"); ok.setAttribute("tabindex", "-1"); ok.focus({ preventScroll: true }); ok.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }).catch(function () {
+        var p = document.createElement("p");
+        p.className = "form-error"; p.setAttribute("role", "alert");
+        p.innerHTML = 'Sorry, your message didn\'t send. Please try again, <a href="https://wa.me/256775563805" target="_blank" rel="noopener noreferrer">WhatsApp us</a> or call <a href="tel:+256775563805">0775 563805</a>.';
+        if (btn) btn.insertAdjacentElement("afterend", p); else form.appendChild(p);
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.innerHTML = label; }
+      });
     });
   });
   document.querySelectorAll("[data-reset-form]").forEach(function (btn) {
@@ -160,4 +242,82 @@
     }, { rootMargin: "-40% 0px -55% 0px" });
     Object.keys(map).forEach(function (id) { so.observe(document.getElementById(id)); });
   }
+})();
+
+/* ---------- MegaPOS: industry tabs, plan buttons, demo request (WhatsApp + email) ---------- */
+(function () {
+  "use strict";
+  // industry tabs
+  var tabs = [].slice.call(document.querySelectorAll('.mp-tabs [role="tab"]'));
+  if (tabs.length) {
+    var select = function (t, focus) {
+      tabs.forEach(function (b) {
+        var on = b === t;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t, false); });
+      t.addEventListener("keydown", function (e) {
+        var n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault();
+        select(tabs[(n + tabs.length) % tabs.length], true);
+      });
+    });
+    var start = tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0];
+    select(start, false);
+  }
+
+  var form = document.getElementById("mp-demo-form");
+  if (!form) return;
+  var WA = "256775563805";
+  var planSel = document.getElementById("mp-plan");
+  var typeSel = document.getElementById("mp-type");
+  function pick(sel, text) {
+    if (sel && [].some.call(sel.options, function (o) { return o.text === text; })) sel.value = text;
+  }
+  function focusName() { setTimeout(function () { var n = document.getElementById("mp-name"); if (n) n.focus({ preventScroll: true }); }, 600); }
+  document.querySelectorAll("[data-plan]").forEach(function (a) {
+    a.addEventListener("click", function () { pick(planSel, a.getAttribute("data-plan")); focusName(); });
+  });
+  document.querySelectorAll("[data-industry]").forEach(function (a) {
+    a.addEventListener("click", function () { pick(typeSel, a.getAttribute("data-industry")); focusName(); });
+  });
+
+  function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    var lines = [
+      "Hello MEGA CODE, I'd like a free MegaPOS demo.",
+      "",
+      "Name: " + val("mp-name"),
+      "Business: " + val("mp-business"),
+      "Type: " + val("mp-type"),
+      "Branches: " + val("mp-branches")
+    ];
+    if (val("mp-location")) lines.push("Location: " + val("mp-location"));
+    lines.push("Plan of interest: " + val("mp-plan"));
+    if (val("mp-msg")) lines.push("Notes: " + val("mp-msg"));
+    var url = "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
+    var retry = document.getElementById("mp-demo-retry");
+    if (retry) retry.href = url;
+    window.open(url, "_blank", "noopener");           // open WhatsApp first, while the click still counts
+    if (window.megacodeSendForm) window.megacodeSendForm(form).catch(function () {}); // email copy in the background
+    var ok = document.getElementById("mp-demo-success");
+    form.hidden = true;
+    if (ok) { ok.classList.add("show"); ok.setAttribute("tabindex", "-1"); ok.focus({ preventScroll: true }); ok.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  });
+
+  var again = document.getElementById("mp-demo-again");
+  if (again) again.addEventListener("click", function () {
+    form.hidden = false;
+    document.getElementById("mp-demo-success").classList.remove("show");
+  });
 })();
