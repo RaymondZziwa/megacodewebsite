@@ -321,3 +321,25 @@
     document.getElementById("mp-demo-success").classList.remove("show");
   });
 })();
+
+/* ---------- Ad tracking: carry ad tags (utm_*, fbclid, gclid, ttclid) to MegaPOS sign-up links ---------- */
+(function () {
+  var KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid", "gbraid", "wbraid", "ttclid"];
+  var STORE = "megacode.adtags";
+  var tags = {};
+  try {
+    var q = new URLSearchParams(location.search), found = false;
+    KEYS.forEach(function (k) { var v = q.get(k); if (v) { tags[k] = v.slice(0, 200); found = true; } });
+    if (found) sessionStorage.setItem(STORE, JSON.stringify(tags));
+    else tags = JSON.parse(sessionStorage.getItem(STORE) || "{}");
+  } catch (e) { /* storage blocked */ }
+  // Visitors without ad tags still say where they came from: the MegaPOS sign-up sees megacodeug.com as the referrer.
+  if (!Object.keys(tags).length) return;
+  document.querySelectorAll('a[href*="megapos.megacodeug.com"]').forEach(function (a) {
+    try {
+      var u = new URL(a.href);
+      Object.keys(tags).forEach(function (k) { if (!u.searchParams.has(k)) u.searchParams.set(k, tags[k]); });
+      a.href = u.toString();
+    } catch (e) { /* odd link */ }
+  });
+})();
