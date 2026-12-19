@@ -934,3 +934,36 @@ ol.term-list { counter-reset: step; }
 ol.term-list li::before { counter-increment: step; content: counter(step) "."; }
 .card .h4 { margin-top: 18px; margin-bottom: 8px; }
 .card p > .btn-block { margin-top: 12px; }
+
+/* ── MegaPOS: how to start + more calls to action (Dec 2026) ── */
+.mp-hero-note { margin: 4px 0 0; font-size: 14px; line-height: 22px; color: var(--text-muted); max-width: 560px; }
+.mp-go-btn { box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--brand) 70%, transparent); }
+.mp-howto .eyebrow { justify-content: center; }
+.mp-howto .section-head { text-align: center; margin-left: auto; margin-right: auto; }
+.mp-go-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+.mp-go-steps .card { position: relative; padding: 28px 24px 24px; display: flex; flex-direction: column; gap: 8px; }
+.mp-go-steps .card p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 24px; }
+.mp-go-n { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 800; font-size: 20px; margin-bottom: 6px; }
+.mp-howto-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.mp-howto-foot { text-align: center; margin: 14px auto 0; }
+.mp-plan-alt { display: block; text-align: center; font-size: 13px; color: var(--text-subtle); margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.mp-plan-alt:hover { color: var(--brand-ink); }
+.mp-sticky { position: fixed; left: 50%; bottom: 20px; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 20px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 18px 40px -16px rgba(11, 28, 48, .45); transform: translate(-50%, 140%); opacity: 0; transition: transform .3s ease, opacity .3s ease; max-width: calc(100vw - 24px); }
+.mp-sticky.show { transform: translate(-50%, 0); opacity: 1; }
+.mp-sticky-text { font-size: 14px; color: var(--text); white-space: nowrap; }
+.mp-sticky .btn { white-space: nowrap; }
+.mp-sticky-wa { padding-left: 10px; padding-right: 10px; }
+@media (max-width: 1023px) {
+  .mp-sticky { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 767px) {
+  .mp-go-steps { grid-template-columns: minmax(0, 1fr); }
+  .mp-sticky-text { display: none; }
+  .mp-sticky { padding: 8px; left: 16px; transform: translateY(140%); }
+  .mp-sticky.show { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mp-sticky { transition: none; } }
+.btn-lg { height: 54px; padding: 0 28px; font-size: 16px; }
+.mp-go-steps .card .h4 { margin-top: 0; }
+
+.mp-hdr-cta .header-cta-label { display: inline !important; }
