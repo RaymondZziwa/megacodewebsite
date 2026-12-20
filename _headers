@@ -1,0 +1,7 @@
+# megapos-desktop (written by stage-megapos.cjs)
+/megapos-desktop/latest.yml
+  Cache-Control: no-cache
+  Content-Type: text/yaml
+/megapos-desktop/*.exe
+  Content-Type: application/x-msdownload
+# /megapos-desktop
