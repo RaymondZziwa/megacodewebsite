@@ -1,8 +1,8 @@
 version: 1.2.2
 files:
   - url: MegaPOS-Setup-1.2.2.exe
-    sha512: kejKeoR6KiHY4SJPd/IFKcIQo76daZwULaTjCMMIyGECGGpSR6WRIXkPTDd6X6DcFl3eu0fk18D/DmwqQHIDqQ==
-    size: 83007762
+    sha512: HOv28J1U9QKUgRa9Qr4eu57eJm/BkaR7CjCEvJbQ/Cdlr/FFXa0VxEQ4bJ5Lt9xwsfT59I1PUyW7+paYLcawdw==
+    size: 83388575
 path: MegaPOS-Setup-1.2.2.exe
-sha512: kejKeoR6KiHY4SJPd/IFKcIQo76daZwULaTjCMMIyGECGGpSR6WRIXkPTDd6X6DcFl3eu0fk18D/DmwqQHIDqQ==
-releaseDate: '2026-12-20T08:37:22.992Z'
+sha512: HOv28J1U9QKUgRa9Qr4eu57eJm/BkaR7CjCEvJbQ/Cdlr/FFXa0VxEQ4bJ5Lt9xwsfT59I1PUyW7+paYLcawdw==
+releaseDate: '2026-12-26T23:24:06.147Z'
